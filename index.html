@@ -32,6 +32,9 @@
     box-shadow: 0 4px 0 #6b4511, 0 0 24px rgba(255, 200, 100, 0.35); transition: transform .1s; }
   .btn:hover { transform: translateY(-2px); }
   .btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #6b4511; }
+  .btn-alt { margin-left: 12px; background: linear-gradient(#d8f6ff, #7fcfe6); }
+  .mode-note { margin-top: 14px; font-size: 15px; font-style: italic; opacity: 0.8; max-width: 520px; }
+  #mode-tag { font-family: 'Cinzel', serif; font-size: 12px; color: #59e1ff; margin-top: 4px; }
   #loading { font-style: italic; font-size: 20px; opacity: 0.85; animation: pulse 1.4s infinite; }
   @keyframes pulse { 50% { opacity: 0.4; } }
   .keys { margin-top: 28px; display: grid; grid-template-columns: auto auto; gap: 6px 18px; font-size: 16px; text-align: left; opacity: 0.9; }
@@ -109,7 +112,11 @@
   <h1>Realm of Waystones</h1>
   <div class="tag">From the green hills of Thistledown to the burning slopes of Mount Cinder, five ancient waystones sleep. Wake them all.</div>
   <div id="loading">Shaping the world…</div>
-  <button id="start-btn" class="btn hidden">Begin Journey</button>
+  <div id="start-row" class="hidden">
+    <button id="start-btn" class="btn">Begin Journey</button>
+    <button id="simple-btn" class="btn btn-alt">Simple Mode</button>
+    <div class="mode-note">Simple Mode: endless stamina, faster travel, climb any slope, wake waystones from farther away.</div>
+  </div>
   <div class="keys">
     <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / arrows</div><div>Walk</div>
     <div><kbd>Shift</kbd></div><div>Run</div>
@@ -126,6 +133,7 @@
     <div id="region-name">—</div>
     <div id="objective"></div>
     <div id="stones-row">Waystones lit: <span id="stones">0 / 5</span></div>
+    <div id="mode-tag" class="hidden">Simple Mode</div>
   </div>
   <div id="map-box" class="panel">
     <canvas id="minimap" width="180" height="180"></canvas>

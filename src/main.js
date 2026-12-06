@@ -102,7 +102,7 @@ function init() {
   ui = new UI(world);
   window.__game = { world, player, cam, scene };
   $('loading').classList.add('hidden');
-  $('start-btn').classList.remove('hidden');
+  $('start-row').classList.remove('hidden');
 }
 
 // ------------------------------------------------------------------ input
@@ -146,14 +146,20 @@ window.addEventListener('resize', () => {
   renderer.setSize(window.innerWidth, window.innerHeight);
 });
 
-$('start-btn').addEventListener('click', () => {
+let simpleMode = false;
+function startGame(simple) {
+  simpleMode = simple;
+  player.simple = simple;
+  $('mode-tag').classList.toggle('hidden', !simple);
   $('title').classList.add('hidden');
   $('hud').classList.remove('hidden');
   state = 'play';
   cam.yaw = -Math.PI / 2;
   currentRegion = null;
   setTimeout(() => $('help').classList.add('hidden'), 12000);
-});
+}
+$('start-btn').addEventListener('click', () => startGame(false));
+$('simple-btn').addEventListener('click', () => startGame(true));
 $('continue-btn').addEventListener('click', () => {
   $('victory').classList.add('hidden');
   state = 'play';
@@ -213,7 +219,8 @@ function updateAtmosphere(dt) {
 function checkWaystones() {
   for (const w of world.waystones) {
     if (w.lit) continue;
-    if (Math.hypot(w.x - player.pos.x, w.z - player.pos.z) < 7) {
+    const wakeRadius = simpleMode ? 25 : 7;
+    if (Math.hypot(w.x - player.pos.x, w.z - player.pos.z) < wakeRadius) {
       world.lightWaystone(w);
       const lit = world.waystones.filter((s) => s.lit).length;
       ui.toast(`Waystone of ${w.name} awakened (${lit}/${world.waystones.length})`);
@@ -221,7 +228,7 @@ function checkWaystones() {
         state = 'won';
         setTimeout(() => {
           const mins = Math.floor(playTime / 60), secs = Math.floor(playTime % 60);
-          $('victory-stats').textContent = `Time: ${mins}m ${secs}s  ·  Distance travelled: ${Math.round(player.distance)} paces`;
+          $('victory-stats').textContent = `Time: ${mins}m ${secs}s  ·  Distance travelled: ${Math.round(player.distance)} paces${simpleMode ? '  ·  Simple Mode' : ''}`;
           $('victory').classList.remove('hidden');
           if (document.exitPointerLock) document.exitPointerLock();
         }, 1800);

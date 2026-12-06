@@ -21,6 +21,7 @@ export class Player {
     this.phase = 0;
     this.speed = 0;
     this.distance = 0;
+    this.simple = false; // Simple Mode: endless stamina, faster, no slope limits
     this.build(scene);
   }
 
@@ -97,6 +98,7 @@ export class Player {
     const g1 = w.groundAt(x1, z1);
     if (g1 < WATER_LEVEL - SWIM_DEPTH) return true; // deep water: swim
     if (g1 <= this.pos.y + 0.45) return true; // flat, downhill or a small step
+    if (this.simple) return true; // Simple Mode: walk up any slope
     const t0 = w.terrainAt(x0, z0), t1 = w.terrainAt(x1, z1);
     const dist = Math.hypot(x1 - x0, z1 - z0) || 1e-6;
     return (t1 - t0) / dist <= MAX_SLOPE && g1 - this.pos.y < 2;
@@ -112,11 +114,13 @@ export class Player {
     if (moving) { mx /= len; mz /= len; }
 
     const sprinting = input.sprint && moving && this.stamina > 0.02 && !this.swimming;
-    if (sprinting) this.stamina = Math.max(0, this.stamina - dt * 0.14);
+    if (this.simple) this.stamina = 1;
+    else if (sprinting) this.stamina = Math.max(0, this.stamina - dt * 0.14);
     else this.stamina = Math.min(1, this.stamina + dt * (moving ? 0.08 : 0.2));
     this.sprinting = sprinting;
 
-    const target = this.swimming ? 7 : sprinting ? 30 : 13;
+    const boost = this.simple ? 1.6 : 1;
+    const target = (this.swimming ? 7 : sprinting ? 30 : 13) * boost;
     const accel = this.onGround || this.swimming ? 10 : 2.5;
     const k = 1 - Math.exp(-accel * dt);
     this.vel.x += ((moving ? mx * target : 0) - this.vel.x) * k;

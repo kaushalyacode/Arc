@@ -25,6 +25,10 @@ python3 -m http.server 8000
 | `M` | Full map |
 | `H` | Hide the help panel |
 
+## Simple Mode
+
+Pick **Simple Mode** on the title screen for an easier journey: stamina never runs out, you move 60% faster, you can climb any slope, and waystones wake from 25 paces away instead of 7. The HUD shows a "Simple Mode" tag, and so does the victory screen.
+
 ## Code layout
 
 - `index.html`: page, HUD, title and victory screens, styles
